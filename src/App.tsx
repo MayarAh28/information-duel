@@ -4,6 +4,7 @@ import { LoadingScreen } from './components/LoadingScreen'
 import { ErrorScreen } from './components/ErrorScreen'
 import { GameBoard } from './components/GameBoard'
 import { QuestionScreen } from './components/QuestionScreen'
+import { EndScreen } from './components/EndScreen'
 import { generateQuestions } from './services/api'
 import type { Category, GameState, Player, Question } from './types'
 import './App.css'
@@ -203,53 +204,19 @@ function App() {
     )
   }
 
-  // Placeholder for end screen
-  const renderEndScreen = () => {
-    const winner = players[0].score > players[1].score 
-      ? players[0] 
-      : players[1].score > players[0].score 
-        ? players[1] 
-        : null
-    const isTie = players[0].score === players[1].score
-
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 p-6 flex items-center justify-center">
-        <div className="bg-white/10 backdrop-blur-md rounded-2xl p-8 max-w-md w-full text-center">
-          <h2 className="text-3xl font-bold text-white mb-6">انتهت اللعبة!</h2>
-          
-          <div className="space-y-4 mb-8">
-            {players.map(player => (
-              <div key={player.id} className="flex justify-between items-center p-4 bg-white/10 rounded-xl">
-                <span className="text-white text-lg">{player.name}</span>
-                <span className="text-emerald-400 text-2xl font-bold">{player.score} نقطة</span>
-              </div>
-            ))}
-          </div>
-
-          {isTie ? (
-            <p className="text-2xl font-bold text-yellow-400 mb-6">تعادل!</p>
-          ) : (
-            <p className="text-2xl font-bold text-emerald-400 mb-6">
-              الفائز: {winner?.name}
-            </p>
-          )}
-
-          <button
-            onClick={() => {
-              setGameState('setup')
-              setCategories([])
-              setPlayers([])
-              setSelectedQuestion(null)
-              setError(null)
-            }}
-            className="px-8 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-bold transition-colors"
-          >
-            играть مرة أخرى
-          </button>
-        </div>
-      </div>
-    )
-  }
+  // End screen
+  const renderEndScreen = () => (
+    <EndScreen
+      players={players}
+      onPlayAgain={() => {
+        setGameState('setup')
+        setCategories([])
+        setPlayers([])
+        setSelectedQuestion(null)
+        setError(null)
+      }}
+    />
+  )
 
   // Main render based on game state
   if (gameState === 'setup') return renderSetup()
