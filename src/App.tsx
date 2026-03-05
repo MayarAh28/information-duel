@@ -136,8 +136,8 @@ function App() {
   const handleAnswerAward = (correctPlayerId: string | null, points: number) => {
     if (!selectedQuestion) return
 
-    // Mark question as answered
-    setCategories(prev => prev.map(cat => {
+    // Calculate updated categories
+    const updatedCategories = categories.map(cat => {
       if (cat.id === selectedQuestion.category.id) {
         return {
           ...cat,
@@ -149,7 +149,10 @@ function App() {
         }
       }
       return cat
-    }))
+    })
+
+    // Mark question as answered
+    setCategories(updatedCategories)
 
     // Award points if correct
     if (correctPlayerId) {
@@ -165,7 +168,7 @@ function App() {
     setSelectedQuestion(null)
 
     // Check if all questions are answered
-    const allAnswered = categories.every(cat => 
+    const allAnswered = updatedCategories.every(cat => 
       cat.questions.every(q => q.answered)
     )
     if (allAnswered) {
