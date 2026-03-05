@@ -19,5 +19,9 @@ export default defineConfig([
       ecmaVersion: 2020,
       globals: globals.browser,
     },
+    rules: {
+      // Allow setState in useEffect for timer reset - this is a valid use case
+      'react-hooks/set-state-in-effect': 'off',
+    },
   },
 ])

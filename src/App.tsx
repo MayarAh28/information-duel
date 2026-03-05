@@ -3,6 +3,7 @@ import { SetupScreen } from './components/SetupScreen'
 import { LoadingScreen } from './components/LoadingScreen'
 import { ErrorScreen } from './components/ErrorScreen'
 import { GameBoard } from './components/GameBoard'
+import { QuestionScreen } from './components/QuestionScreen'
 import { generateQuestions } from './services/api'
 import type { Category, GameState, Player, Question } from './types'
 import './App.css'
@@ -27,7 +28,6 @@ function App() {
   const [players, setPlayers] = useState<Player[]>([])
   const [currentPlayerIndex, setCurrentPlayerIndex] = useState(0)
   const [selectedQuestion, setSelectedQuestion] = useState<SelectedQuestion | null>(null)
-  const [showAnswer, setShowAnswer] = useState(false)
   const timeoutRef = useRef<number | null>(null)
 
   const handleStart = async (config: {
@@ -128,7 +128,6 @@ function App() {
 
   const handleSelectQuestion = (category: Category, question: Question) => {
     setSelectedQuestion({ category, question })
-    setShowAnswer(false)
     // Navigate to question screen - will be implemented in Phase 5
     console.log('Selected:', category.name, question.points)
   }
@@ -163,7 +162,6 @@ function App() {
     // Switch to next player
     setCurrentPlayerIndex(prev => (prev + 1) % players.length)
     setSelectedQuestion(null)
-    setShowAnswer(false)
 
     // Check if all questions are answered
     const allAnswered = categories.every(cat => 
@@ -187,48 +185,21 @@ function App() {
     />
   )
 
-  // Placeholder for question screen
+  // Question screen
   const renderQuestionScreen = () => {
     if (!selectedQuestion) return renderGameBoard()
     
     return (
-      <div className="min-h-screen bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 p-6 flex items-center justify-center">
-        <div className="bg-white/10 backdrop-blur-md rounded-2xl p-8 max-w-2xl w-full text-center">
-          <p className="text-emerald-300 text-sm mb-2">{selectedQuestion.category.name}</p>
-          <h2 className="text-2xl font-bold text-white mb-8">{selectedQuestion.question.question}</h2>
-          
-          {!showAnswer ? (
-            <button
-              onClick={() => setShowAnswer(true)}
-              className="px-8 py-4 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-bold text-lg transition-colors"
-            >
-              أظهر الإجابة
-            </button>
-          ) : (
-            <>
-              <p className="text-3xl font-bold text-emerald-400 mb-8">الإجابة: {selectedQuestion.question.answer}</p>
-              
-              <div className="grid grid-cols-3 gap-3">
-                {players.map(player => (
-                  <button
-                    key={player.id}
-                    onClick={() => handleAnswerAward(player.id, selectedQuestion.question.points)}
-                    className="py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-bold transition-colors"
-                  >
-                    {player.name} أجاب بشكل صحيح
-                  </button>
-                ))}
-                <button
-                  onClick={() => handleAnswerAward(null, 0)}
-                  className="py-3 bg-red-500/50 hover:bg-red-500 text-white rounded-xl font-bold transition-colors"
-                >
-                  لم يجب أحد
-                </button>
-              </div>
-            </>
-          )}
-        </div>
-      </div>
+      <QuestionScreen
+        category={selectedQuestion.category}
+        question={selectedQuestion.question}
+        players={players}
+        currentPlayerIndex={currentPlayerIndex}
+        onAnswerAward={handleAnswerAward}
+        onBack={() => {
+          setSelectedQuestion(null)
+        }}
+      />
     )
   }
 
