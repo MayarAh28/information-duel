@@ -1,12 +1,23 @@
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
 :root {
-  font-family: 'Cairo', system-ui, sans-serif;
+  font-family: 'Cairo', 'Tajawal', system-ui, sans-serif;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
   direction: rtl;
+  text-align: right;
+}
+
+/* Ensure proper RTL text alignment */
+* {
+  text-align: start;
+}
+
+/* Fix for number inputs in RTL */
+input[type="number"] {
+  text-align: start;
 }

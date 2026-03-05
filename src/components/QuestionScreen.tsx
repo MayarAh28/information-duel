@@ -144,7 +144,7 @@ export function QuestionScreen({
         </div>
 
         {/* Question */}
-        <h2 className="text-xl md:text-2xl font-bold text-white text-center mb-8">
+        <h2 className="text-xl md:text-2xl font-bold text-white text-center mb-8 break-words">
           {question.question}
         </h2>
 
@@ -164,7 +164,7 @@ export function QuestionScreen({
           <div className="space-y-6">
             {/* Answer */}
             <div className="text-center">
-              <p className="text-3xl font-bold text-emerald-400">الإجابة: {question.answer}</p>
+              <p className="text-2xl md:text-3xl font-bold text-emerald-400 break-words">الإجابة: {question.answer}</p>
             </div>
 
             {/* Timer expired - Show steal option */}
