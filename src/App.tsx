@@ -58,7 +58,7 @@ function App() {
     timeoutRef.current = window.setTimeout(() => {
       setError(t('timeoutError'))
       setGameState('ended')
-    }, 30000)
+    }, 120000)
 
     try {
       const generatedCategories = await generateQuestions(
@@ -105,7 +105,7 @@ function App() {
     timeoutRef.current = window.setTimeout(() => {
       setError(t('timeoutError'))
       setGameState('ended')
-    }, 15000)
+    }, 120000)
 
     try {
       const generatedCategories = await generateQuestions(
