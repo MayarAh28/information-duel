@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useTimer } from '../hooks/useTimer'
 import type { Category, Question, Player } from '../types'
 
@@ -9,9 +10,8 @@ interface QuestionScreenProps {
   currentPlayerIndex: number
   onAnswerAward: (correctPlayerId: string | null, points: number) => void
   onBack: () => void
+  isRTL?: boolean
 }
-
-type TimerState = 'idle' | 'running' | 'expired' | 'steal' | 'stealExpired'
 
 export function QuestionScreen({
   category,
@@ -19,223 +19,161 @@ export function QuestionScreen({
   players,
   currentPlayerIndex,
   onAnswerAward,
-  onBack
+  onBack,
+  isRTL = true
 }: QuestionScreenProps) {
+  const { t } = useTranslation()
   const currentPlayer = players[currentPlayerIndex]
-  const opponentIndex = (currentPlayerIndex + 1) % players.length
-  const opponent = players[opponentIndex]
 
-  const [timerState, setTimerState] = useState<TimerState>('running')
   const [showAnswer, setShowAnswer] = useState(false)
-  const [stealChoice, setStealChoice] = useState<'steal' | 'pass' | null>(null)
+  const [timerExpired, setTimerExpired] = useState(false)
 
-  const {
-    timeLeft: mainTime,
-    pause: pauseMain,
-    stop: stopMain
-  } = useTimer({
+  const { timeLeft, stop: stopTimer } = useTimer({
     initialTime: 60,
-    enabled: timerState === 'running',
+    enabled: !showAnswer,
     onExpire: () => {
-      setTimerState('expired')
-      pauseMain()
+      setTimerExpired(true)
+      setShowAnswer(true)
     }
   })
 
-  const {
-    timeLeft: stealTime,
-    start: startSteal,
-    pause: pauseSteal,
-    stop: stopSteal
-  } = useTimer({
-    initialTime: 10,
-    enabled: timerState === 'steal',
-    onExpire: () => {
-      setTimerState('stealExpired')
-      pauseSteal()
-    }
-  })
-
-  // Handle show answer - stops main timer
   const handleShowAnswer = () => {
-    pauseMain()
+    stopTimer()
     setShowAnswer(true)
   }
 
-  // Handle opponent choice during steal
-  const handleStealChoice = (choice: 'steal' | 'pass') => {
-    setStealChoice(choice)
-    stopSteal()
-    
-    if (choice === 'steal') {
-      // Opponent steals - they get the points
-      onAnswerAward(opponent.id, question.points)
-    } else {
-      // Opponent passes - nobody gets points
-      onAnswerAward(null, 0)
-    }
+  const handlePlayerAnswered = (playerId: string) => {
+    stopTimer()
+    onAnswerAward(playerId, question.points)
   }
 
-  // Handle expired main timer - go to steal mode
-  const handleGoToSteal = () => {
-    setTimerState('steal')
-    setShowAnswer(true)
-    startSteal()
-  }
-
-  // Handle nobody answered - end without points
   const handleNobodyAnswered = () => {
+    stopTimer()
     onAnswerAward(null, 0)
   }
 
-  // Determine timer color
-  const getTimerColor = () => {
-    if (timerState === 'steal' || timerState === 'stealExpired') {
-      return stealTime <= 3 ? 'text-red-500' : 'text-yellow-400'
-    }
-    if (mainTime <= 10) {
-      return 'text-red-500 animate-pulse'
-    }
-    return 'text-white'
-  }
-
-  const isStealPhase = timerState === 'steal' || timerState === 'stealExpired'
+  const timerColor = timerExpired
+    ? 'text-red-400'
+    : timeLeft <= 10
+    ? 'text-red-500 animate-pulse'
+    : 'text-white'
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 p-4 md:p-6 flex items-center justify-center">
       <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 md:p-8 max-w-2xl w-full">
+
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
+        <div className={`flex items-center justify-between mb-6 ${isRTL ? 'flex-row' : 'flex-row-reverse'}`}>
           <button
             onClick={onBack}
             className="p-2 hover:bg-white/10 rounded-lg transition-colors"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-6 w-6 text-white"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d={isRTL ? "M9 5l7 7-7 7" : "M15 19l-7-7 7-7"}
+              />
             </svg>
           </button>
-          
-          <p className="text-emerald-300 text-sm">{category.name}</p>
+
+          <div className={`text-center ${isRTL ? '' : ''}`}>
+            <p className="text-emerald-300 text-sm font-medium">{category.name}</p>
+            <p className="text-white/60 text-xs mt-0.5">
+              {t('turn')}: <span className="text-emerald-300 font-semibold">{currentPlayer.name}</span>
+            </p>
+          </div>
+
+          {/* Points badge */}
+          <div className="px-3 py-1 bg-emerald-500/30 border border-emerald-400/50 rounded-full">
+            <span className="text-emerald-300 font-bold text-sm">{question.points} {t('points')}</span>
+          </div>
         </div>
 
         {/* Timer */}
         <div className="text-center mb-6">
-          <div className={`inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-black/30 ${getTimerColor()}`}>
+          <div className={`inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-black/30 ${timerColor}`}>
             <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <span className="text-3xl font-bold">
-              {isStealPhase ? stealTime : mainTime}
-            </span>
-            <span className="text-sm">ثانية</span>
+            <span className="text-3xl font-bold tabular-nums">{timeLeft}</span>
+            <span className="text-sm opacity-80">{t('seconds')}</span>
           </div>
-          
-          {timerState === 'running' && (
-            <p className="text-white/60 text-sm mt-2">دور: {currentPlayer.name}</p>
-          )}
-          
-          {timerState === 'expired' && (
-            <p className="text-yellow-400 text-sm mt-2">انتهى الوقت! هل تريد المحاولة؟</p>
-          )}
-          
-          {isStealPhase && (
-            <p className="text-yellow-400 text-sm mt-2">فرصة للسرقة! دور: {opponent.name}</p>
+
+          {timerExpired && (
+            <p className="text-red-400 text-sm mt-2 font-medium">{t('timeUp')}</p>
           )}
         </div>
 
         {/* Question */}
-        <h2 className="text-xl md:text-2xl font-bold text-white text-center mb-8 break-words">
-          {question.question}
-        </h2>
+        <div className="bg-black/20 rounded-xl p-6 mb-8">
+          <h2 className={`text-xl md:text-2xl font-bold text-white text-center break-words leading-relaxed ${isRTL ? 'text-right' : 'text-left'}`}>
+            {question.question}
+          </h2>
+        </div>
 
-        {/* Answer Section */}
-        {!showAnswer && timerState === 'running' && (
+        {/* Answer section */}
+        {!showAnswer ? (
           <div className="text-center">
             <button
               onClick={handleShowAnswer}
-              className="px-8 py-4 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-bold text-lg transition-colors"
+              className="px-8 py-4 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-bold text-lg transition-all hover:scale-[1.02] shadow-lg shadow-emerald-500/30"
             >
-              أظهر الإجابة
+              {t('showAnswer')}
             </button>
           </div>
-        )}
-
-        {showAnswer && (
+        ) : (
           <div className="space-y-6">
-            {/* Answer */}
-            <div className="text-center">
-              <p className="text-2xl md:text-3xl font-bold text-emerald-400 break-words">الإجابة: {question.answer}</p>
+            {/* Revealed answer */}
+            <div className="bg-emerald-500/20 border-2 border-emerald-400/50 rounded-xl p-5 text-center">
+              <p className="text-sm text-emerald-300 font-medium mb-2">{t('answer')}</p>
+              <p className={`text-2xl md:text-3xl font-bold text-emerald-400 break-words ${isRTL ? 'text-right' : 'text-left'}`}>
+                {question.answer}
+              </p>
             </div>
 
-            {/* Timer expired - Show steal option */}
-            {timerState === 'expired' && (
-              <div className="text-center space-y-4">
-                <p className="text-yellow-400 font-bold">انتهى الوقت!</p>
-                <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                  <button
-                    onClick={handleGoToSteal}
-                    className="px-6 py-3 bg-yellow-500 hover:bg-yellow-600 text-black rounded-xl font-bold transition-colors"
-                  >
-                    محاولة سرقة ({opponent.name})
-                  </button>
-                  <button
-                    onClick={handleNobodyAnswered}
-                    className="px-6 py-3 bg-red-500/50 hover:bg-red-500 text-white rounded-xl font-bold transition-colors"
-                  >
-                    لم يجب أحد
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Steal phase */}
-            {isStealPhase && !stealChoice && (
-              <div className="text-center space-y-4">
-                <p className="text-yellow-400 font-bold">فرصة سرقة!</p>
-                <p className="text-white/80">{opponent.name} - هل تعرف الإجابة؟</p>
-                <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                  <button
-                    onClick={() => handleStealChoice('steal')}
-                    className="px-6 py-3 bg-yellow-500 hover:bg-yellow-600 text-black rounded-xl font-bold transition-colors"
-                  >
-                    سرقتها!
-                  </button>
-                  <button
-                    onClick={() => handleStealChoice('pass')}
-                    className="px-6 py-3 bg-gray-500 hover:bg-gray-600 text-white rounded-xl font-bold transition-colors"
-                  >
-                    تمر
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Answer buttons (when timer running and answer shown) */}
-            {timerState === 'running' && (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {/* Who answered correctly? */}
+            <div>
+              <p className={`text-white/70 text-sm font-medium mb-3 ${isRTL ? 'text-right' : 'text-left'}`}>
+                {t('whoAnsweredCorrectly')}
+              </p>
+              <div className="grid gap-3">
                 {players.map(player => (
                   <button
                     key={player.id}
-                    onClick={() => {
-                      stopMain()
-                      onAnswerAward(player.id, question.points)
-                    }}
-                    className="py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-bold transition-colors"
+                    onClick={() => handlePlayerAnswered(player.id)}
+                    className={`w-full py-3 px-5 rounded-xl font-bold text-base transition-all hover:scale-[1.01] shadow-md ${
+                      player.id === players[currentPlayerIndex].id
+                        ? 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-emerald-500/30'
+                        : 'bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white shadow-blue-500/30'
+                    } flex items-center ${isRTL ? 'flex-row-reverse justify-between' : 'justify-between'} gap-3`}
                   >
-                    {player.name} أجاب بشكل صحيح
+                    <span className={`flex items-center gap-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                      <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-sm font-bold">
+                        {player.name.charAt(0).toUpperCase()}
+                      </span>
+                      <span>{player.name}</span>
+                    </span>
+                    <span className="opacity-80 text-sm">+{question.points} {t('points')}</span>
                   </button>
                 ))}
+
+                {/* Nobody answered */}
                 <button
-                  onClick={() => {
-                    stopMain()
-                    onAnswerAward(null, 0)
-                  }}
-                  className="py-3 bg-red-500/50 hover:bg-red-500 text-white rounded-xl font-bold transition-colors"
+                  onClick={handleNobodyAnswered}
+                  className="w-full py-3 px-5 bg-red-500/30 hover:bg-red-500/50 border border-red-400/40 text-red-200 rounded-xl font-bold transition-all"
                 >
-                  لم يجب أحد
+                  {t('nobodyAnswered')}
                 </button>
               </div>
-            )}
+            </div>
           </div>
         )}
       </div>

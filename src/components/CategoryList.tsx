@@ -1,4 +1,5 @@
 import type { Category } from '../types'
+import { useTranslation } from 'react-i18next'
 
 interface CategoryListProps {
   categories: Category[]
@@ -12,6 +13,7 @@ interface CategoryListProps {
   onCustomCategoryTypeChange: (type: 'football' | 'other') => void
   onAddCustomCategory: () => void
   error?: string
+  isRTL?: boolean
 }
 
 export function CategoryList({
@@ -25,30 +27,33 @@ export function CategoryList({
   onCustomCategoryNameChange,
   onCustomCategoryTypeChange,
   onAddCustomCategory,
-  error
+  error,
+  isRTL = true
 }: CategoryListProps) {
+  const { t } = useTranslation()
   const selectedCount = selectedIds.length
+  const textAlign = isRTL ? 'text-right' : 'text-left'
 
   return (
     <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-semibold text-white">اختر الفئات</h2>
+      <div className={`flex items-center justify-between mb-4 ${isRTL ? '' : 'flex-row-reverse'}`}>
+        <h2 className="text-xl font-semibold text-white">{t('categorySelection')}</h2>
         <span className={`px-4 py-1 rounded-full text-sm font-medium ${
-          selectedCount === 6 
-            ? 'bg-emerald-500 text-white' 
+          selectedCount === 6
+            ? 'bg-emerald-500 text-white'
             : 'bg-white/20 text-white'
         }`}>
-          {selectedCount}/6 محددة
+          {selectedCount}/6
         </span>
       </div>
 
       {error && (
-        <p className="text-red-300 text-sm mb-4">{error}</p>
+        <p className={`text-red-300 text-sm mb-4 ${textAlign}`}>{error}</p>
       )}
 
       {/* Football Categories */}
       <div className="mb-6">
-        <h3 className="text-emerald-300 text-sm font-medium mb-3">فئات كرة القدم</h3>
+        <h3 className={`text-emerald-300 text-sm font-medium mb-3 ${textAlign}`}>{t('footballCategories')}</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {categories.filter(c => c.isFootball).map(category => (
             <CategoryCard
@@ -64,7 +69,7 @@ export function CategoryList({
 
       {/* Other Categories */}
       <div className="mb-6">
-        <h3 className="text-emerald-300 text-sm font-medium mb-3">فئات عامة</h3>
+        <h3 className={`text-emerald-300 text-sm font-medium mb-3 ${textAlign}`}>{t('otherCategories')}</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {categories.filter(c => !c.isFootball).map(category => (
             <CategoryCard
@@ -78,7 +83,7 @@ export function CategoryList({
         </div>
       </div>
 
-      {/* Custom Category Button */}
+      {/* Custom Category */}
       {!showCustomInput ? (
         <button
           onClick={onToggleCustomInput}
@@ -87,20 +92,19 @@ export function CategoryList({
           <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
             <path fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clipRule="evenodd" />
           </svg>
-          إضافة فئة مخصصة
+          {t('addCustomCategory')}
         </button>
       ) : (
         <div className="bg-white/10 rounded-xl p-4">
-          <h4 className="text-white font-medium mb-3">فئة جديدة</h4>
+          <h4 className={`text-white font-medium mb-3 ${textAlign}`}>{t('customCategory')}</h4>
           <input
             type="text"
             value={customCategoryName}
             onChange={(e) => onCustomCategoryNameChange(e.target.value)}
-            placeholder="أدخل اسم الفئة"
-            className="w-full px-4 py-2 rounded-lg bg-white/20 text-white placeholder-white/50 border border-white/20 mb-3"
-            dir="rtl"
+            placeholder={t('customCategoryName')}
+            className={`w-full px-4 py-2 rounded-lg bg-white/20 text-white placeholder-white/50 border border-white/20 mb-3 ${isRTL ? 'text-right' : 'text-left'}`}
           />
-          <div className="flex gap-4 mb-3">
+          <div className={`flex gap-4 mb-3 ${isRTL ? '' : 'flex-row-reverse justify-end'}`}>
             <label className="flex items-center gap-2 text-white cursor-pointer">
               <input
                 type="radio"
@@ -109,7 +113,7 @@ export function CategoryList({
                 onChange={() => onCustomCategoryTypeChange('football')}
                 className="w-4 h-4 accent-emerald-500"
               />
-              كرة قدم
+              {t('football')}
             </label>
             <label className="flex items-center gap-2 text-white cursor-pointer">
               <input
@@ -119,7 +123,7 @@ export function CategoryList({
                 onChange={() => onCustomCategoryTypeChange('other')}
                 className="w-4 h-4 accent-emerald-500"
               />
-              عامة
+              {t('other')}
             </label>
           </div>
           <div className="flex gap-2">
@@ -128,13 +132,13 @@ export function CategoryList({
               disabled={!customCategoryName.trim()}
               className="flex-1 py-2 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-              إضافة
+              {t('addCustomCategory')}
             </button>
             <button
               onClick={onToggleCustomInput}
               className="flex-1 py-2 bg-white/20 text-white rounded-lg hover:bg-white/30 transition-colors"
             >
-              إلغاء
+              {t('cancel')}
             </button>
           </div>
         </div>
@@ -162,7 +166,6 @@ function CategoryCard({ category, isSelected, onToggle, disabled }: CategoryCard
           ? 'bg-white/10 text-white/40 cursor-not-allowed'
           : 'bg-white/20 text-white hover:bg-white/30'
       }`}
-      dir="rtl"
     >
       {category.name}
     </button>

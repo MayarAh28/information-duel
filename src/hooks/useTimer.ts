@@ -26,13 +26,15 @@ export function useTimer({ initialTime, onExpire, enabled = true }: UseTimerOpti
     onExpireRef.current = onExpire
   }, [onExpire])
 
-  // Handle enabled changes - reset when disabled
+  const prevEnabledRef = useRef(false)
+
+  // Auto-start when enabled changes from false to true
   useEffect(() => {
-    if (!enabled) {
-      setTimeLeft(initialTime)
-      setIsRunning(false)
+    if (enabled && !prevEnabledRef.current) {
+      setIsRunning(true)
     }
-  }, [enabled, initialTime])
+    prevEnabledRef.current = enabled
+  }, [enabled])
 
   // Clear interval on unmount
   useEffect(() => {

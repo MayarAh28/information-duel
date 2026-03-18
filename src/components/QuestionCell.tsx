@@ -7,7 +7,7 @@ interface QuestionCellProps {
 }
 
 export function QuestionCell({ category, question, onSelect }: QuestionCellProps) {
-  const isAnswered = question.answered
+  const isAnswered = question.answered || question.selected
 
   const handleClick = () => {
     if (!isAnswered) {

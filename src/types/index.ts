@@ -12,6 +12,7 @@ export interface Question {
   answer: string
   points: number
   answered: boolean
+  selected: boolean
 }
 
 export interface Category {

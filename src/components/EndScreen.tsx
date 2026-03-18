@@ -1,11 +1,14 @@
 import type { Player } from '../types'
+import { useTranslation } from 'react-i18next'
 
 interface EndScreenProps {
   players: Player[]
   onPlayAgain: () => void
+  isRTL?: boolean
 }
 
-export function EndScreen({ players, onPlayAgain }: EndScreenProps) {
+export function EndScreen({ players, onPlayAgain, isRTL = true }: EndScreenProps) {
+  const { t } = useTranslation()
   const sortedPlayers = [...players].sort((a, b) => b.score - a.score)
   const winner = sortedPlayers[0]
   const runnerUp = sortedPlayers[1]
@@ -25,34 +28,36 @@ export function EndScreen({ players, onPlayAgain }: EndScreenProps) {
         </div>
 
         {/* Title */}
-        <h2 className="text-3xl font-bold text-white mb-8">انتهت اللعبة!</h2>
+        <h2 className="text-3xl font-bold text-white mb-8">{t('gameOver')}</h2>
 
         {/* Winner Announcement */}
         {isTie ? (
           <div className="mb-8">
-            <p className="text-4xl font-bold text-yellow-400 mb-2">🤝 تعادل!</p>
-            <p className="text-white/70">كلا اللاعبين得分相同</p>
+            <p className="text-4xl font-bold text-yellow-400 mb-2">🤝 {t('tiedGame')}</p>
+            <p className="text-white/70">{t('bothPlayers')} {t('sameScore')}</p>
           </div>
         ) : (
           <div className="mb-8">
-            <p className="text-xl text-white/70 mb-2">الفائز</p>
+            <p className="text-xl text-white/70 mb-2">{t('winner')}</p>
             <p className="text-4xl font-bold text-emerald-400 mb-2">🏆 {winner.name}</p>
-            <p className="text-2xl text-white">{winner.score} نقطة</p>
+            <p className="text-2xl text-white">{winner.score} {t('points')}</p>
           </div>
         )}
 
         {/* Scores */}
         <div className="space-y-3 mb-8">
           {sortedPlayers.map((player, index) => (
-            <div 
-              key={player.id} 
+            <div
+              key={player.id}
               className={`flex justify-between items-center p-4 rounded-xl ${
-                index === 0 && !isTie 
-                  ? 'bg-yellow-500/20 border-2 border-yellow-400' 
+                isRTL ? '' : 'flex-row-reverse'
+              } ${
+                index === 0 && !isTie
+                  ? 'bg-yellow-500/20 border-2 border-yellow-400'
                   : 'bg-white/10'
               }`}
             >
-              <div className="flex items-center gap-3">
+              <div className={`flex items-center gap-3 ${isRTL ? '' : 'flex-row-reverse'}`}>
                 <span className="text-2xl">
                   {index === 0 && !isTie ? '🥇' : index === 1 ? '🥈' : '🥉'}
                 </span>
@@ -72,7 +77,7 @@ export function EndScreen({ players, onPlayAgain }: EndScreenProps) {
           onClick={onPlayAgain}
           className="w-full py-4 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white rounded-xl font-bold text-lg transition-all transform hover:scale-[1.02] shadow-lg shadow-emerald-500/30"
         >
-          играть مرة أخرى
+          {t('playAgain')}
         </button>
       </div>
     </div>

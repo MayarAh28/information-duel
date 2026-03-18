@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 interface ErrorScreenProps {
   message: string
   onRetry: () => void
@@ -9,6 +11,7 @@ export function ErrorScreen({
   onRetry, 
   retryCount = 0 
 }: ErrorScreenProps) {
+  const { t } = useTranslation()
   const canRetry = retryCount < 2
   
   return (
@@ -21,7 +24,7 @@ export function ErrorScreen({
           </svg>
         </div>
         
-        <h2 className="text-2xl font-bold text-white mb-3">حدث خطأ</h2>
+        <h2 className="text-2xl font-bold text-white mb-3">{t('unexpectedError')}</h2>
         <p className="text-red-200 text-lg mb-8">{message}</p>
         
         {canRetry ? (
@@ -29,11 +32,11 @@ export function ErrorScreen({
             onClick={onRetry}
             className="px-8 py-3 bg-white text-red-900 rounded-xl font-bold hover:bg-red-50 transition-colors"
           >
-            المحاولة مرة أخرى
+            {t('retry')}
           </button>
         ) : (
           <p className="text-red-300 text-sm">
-            يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى
+            {t('unexpectedError')}
           </p>
         )}
       </div>

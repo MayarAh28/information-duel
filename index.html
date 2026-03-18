@@ -1,13 +1,26 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html id="html-lang">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" href="/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>مبارزة المعلومات - Trivia Clash</title>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // Set initial language and direction
+      const savedLang = localStorage.getItem('language') || 'ar';
+      document.documentElement.lang = savedLang;
+      document.documentElement.dir = savedLang === 'ar' ? 'rtl' : 'ltr';
+      
+      // Listen for language changes
+      window.addEventListener('languageChanged', (e) => {
+        document.documentElement.lang = e.detail.lang;
+        document.documentElement.dir = e.detail.lang === 'ar' ? 'rtl' : 'ltr';
+        document.title = e.detail.lang === 'ar' ? 'مبارزة المعلومات - Trivia Clash' : 'Information Duel - Trivia Clash';
+      });
+    </script>
   </body>
 </html>

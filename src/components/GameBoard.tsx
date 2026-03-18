@@ -1,39 +1,44 @@
 import { QuestionCell } from './QuestionCell'
 import { PlayerScore } from './PlayerScore'
 import type { Category, Question, Player } from '../types'
+import { useTranslation } from 'react-i18next'
 
 interface GameBoardProps {
   categories: Category[]
   players: Player[]
   currentPlayerIndex: number
   onSelectQuestion: (category: Category, question: Question) => void
+  isRTL?: boolean
 }
 
-// Point values for each row (2 easy, 2 medium, 2 hard)
-const ROW_POINTS = [200, 200, 400, 400, 600, 600]
+const ROW_INDICES = [0, 1, 2, 3, 4, 5]
 
 export function GameBoard({
   categories,
   players,
   currentPlayerIndex,
-  onSelectQuestion
+  onSelectQuestion,
+  isRTL = true
 }: GameBoardProps) {
-  const getQuestionForCell = (category: Category, rowIndex: number): Question | undefined => {
-    const points = ROW_POINTS[rowIndex]
-    return category.questions.find(q => q.points === points && !q.answered)
+  const { t } = useTranslation()
+
+  const getQuestionByIndex = (category: Category, rowIndex: number): Question | undefined => {
+    return category.questions[rowIndex]
   }
 
-  const getAnsweredQuestion = (category: Category, rowIndex: number): Question | undefined => {
-    const points = ROW_POINTS[rowIndex]
-    return category.questions.find(q => q.points === points && q.answered)
+  const getAnsweredQuestionByIndex = (category: Category, rowIndex: number): Question | undefined => {
+    const question = category.questions[rowIndex]
+    if (question && (question.answered || question.selected)) return question
+    return undefined
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 p-4 md:p-6">
       <div className="max-w-6xl mx-auto">
+
         {/* Header */}
         <div className="text-center mb-6">
-          <h1 className="text-2xl md:text-3xl font-bold text-white">مبارزة المعلومات</h1>
+          <h1 className="text-2xl md:text-3xl font-bold text-white">{t('appName')}</h1>
         </div>
 
         {/* Player Scores */}
@@ -43,6 +48,7 @@ export function GameBoard({
               key={player.id}
               player={player}
               isActive={index === currentPlayerIndex}
+              isRTL={isRTL}
             />
           ))}
         </div>
@@ -51,8 +57,8 @@ export function GameBoard({
         <div className="overflow-x-auto">
           <div className="min-w-[600px]">
             {/* Category Headers */}
-            <div className="grid grid-cols-6 gap-2 mb-2">
-              {categories.map(category => (
+            <div className={`grid grid-cols-6 gap-2 mb-2 ${isRTL ? '' : 'direction-ltr'}`}>
+              {(isRTL ? categories : [...categories].reverse()).map(category => (
                 <div
                   key={category.id}
                   className="text-center py-2 px-1 bg-white/10 rounded-lg"
@@ -63,12 +69,11 @@ export function GameBoard({
             </div>
 
             {/* Question Rows */}
-            {ROW_POINTS.map((points, rowIndex) => (
-              <div key={rowIndex} className="grid grid-cols-6 gap-2 mb-2">
-                {categories.map(category => {
-                  // First try to get unanswered question
-                  const unansweredQuestion = getQuestionForCell(category, rowIndex)
-                  const answeredQuestion = getAnsweredQuestion(category, rowIndex)
+            {ROW_INDICES.map((rowIndex) => (
+              <div key={rowIndex} className={`grid grid-cols-6 gap-2 mb-2`}>
+                {(isRTL ? categories : [...categories].reverse()).map(category => {
+                  const unansweredQuestion = getQuestionByIndex(category, rowIndex)
+                  const answeredQuestion = getAnsweredQuestionByIndex(category, rowIndex)
                   const question = unansweredQuestion || answeredQuestion
 
                   if (!question) {
@@ -77,7 +82,7 @@ export function GameBoard({
                         key={category.id}
                         className="w-full aspect-[4/3] rounded-lg bg-gray-800/30 flex items-center justify-center"
                       >
-                        <span className="text-gray-500 text-xs">{points}</span>
+                        <span className="text-gray-500 text-xs">-</span>
                       </div>
                     )
                   }
@@ -99,7 +104,7 @@ export function GameBoard({
         {/* Turn Indicator */}
         <div className="text-center mt-6">
           <p className="text-emerald-200">
-            دور: <span className="font-bold text-white">{players[currentPlayerIndex].name}</span>
+            {t('turn')}: <span className="font-bold text-white">{players[currentPlayerIndex].name}</span>
           </p>
         </div>
       </div>
