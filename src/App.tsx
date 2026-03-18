@@ -219,7 +219,6 @@ function App() {
 
   if (gameState === 'loading') return (
     <div dir={isRTL ? 'rtl' : 'ltr'}>
-      {renderLanguageSwitcher()}
       <LoadingScreen />
     </div>
   )
@@ -227,13 +226,11 @@ function App() {
   if (gameState === 'ended') {
     if (error) return (
       <div dir={isRTL ? 'rtl' : 'ltr'}>
-        {renderLanguageSwitcher()}
         <ErrorScreen message={error} onRetry={handleRetry} retryCount={retryCount} />
       </div>
     )
     return (
       <div dir={isRTL ? 'rtl' : 'ltr'}>
-        {renderLanguageSwitcher()}
         <EndScreen
           players={players}
           onPlayAgain={() => {
@@ -252,7 +249,6 @@ function App() {
   // Playing state
   return (
     <div dir={isRTL ? 'rtl' : 'ltr'}>
-      {renderLanguageSwitcher()}
       {selectedQuestion ? (
         <QuestionScreen
           category={selectedQuestion.category}
