@@ -113,7 +113,7 @@ export function SetupScreen({ onStart, isRTL = true }: SetupScreenProps) {
   ]
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 p-6">
+    <div className="pt-20 min-h-screen bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 p-6">
       <div className="max-w-4xl mx-auto">
 
         {/* Header */}

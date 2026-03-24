@@ -186,7 +186,7 @@ function App() {
 
   // Language switcher
   const renderLanguageSwitcher = () => (
-    <div className={`fixed top-4 ${isRTL ? 'left-4' : 'right-4'} flex gap-2 z-50`}>
+    <div className={`absolute top-4 ${isRTL ? 'left-4' : 'right-4'} flex gap-2 z-50 mb-32`}>
       <button
         onClick={() => changeLanguage('ar')}
         className={`px-3 py-1 rounded text-sm font-medium transition-colors ${

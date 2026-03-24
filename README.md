@@ -1,11 +1,17 @@
 # مبارزة المعلومات — Information Duel 🏆
-
 A bilingual (Arabic/English) two-player trivia game powered by Google Gemini AI. Players compete across 6 customizable categories, answering questions worth 200, 400, or 600 points each.
 
 ---
 
-## ✨ Features
+## 🔴 Live Preview
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-information--duel.vercel.app-black?style=for-the-badge&logo=vercel)](https://information-duel.vercel.app/)
+
+> 🎮 **[Play now → https://information-duel.vercel.app/](https://information-duel.vercel.app/)**
+
+---
+
+## ✨ Features
 - **Bilingual support** — Full Arabic (RTL) and English (LTR) UI with seamless switching
 - **AI-generated questions** — Google Gemini 2.5 Flash generates fresh trivia questions on every game
 - **Language-aware prompting** — Questions are generated in Arabic when playing in Arabic, English when playing in English
@@ -19,7 +25,6 @@ A bilingual (Arabic/English) two-player trivia game powered by Google Gemini AI.
 ---
 
 ## 🗂️ Project Structure
-
 ```
 src/
 ├── components/
@@ -51,14 +56,11 @@ src/
 ---
 
 ## 🚀 Getting Started
-
 ### Prerequisites
-
 - Node.js 18+
 - A [Google Gemini API key](https://aistudio.google.com/app/apikey)
 
 ### Installation
-
 ```bash
 # Clone the repository
 git clone <your-repo-url>
@@ -72,23 +74,18 @@ cp .env.example .env
 ```
 
 ### Environment Variables
-
 Create a `.env` file in the root:
-
 ```env
 VITE_GEMINI_API_KEY=your_gemini_api_key_here
 ```
 
 ### Run Locally
-
 ```bash
 npm run dev
 ```
-
 Open [http://localhost:5173](http://localhost:5173) in your browser.
 
 ### Build for Production
-
 ```bash
 npm run build
 npm run preview
@@ -97,7 +94,6 @@ npm run preview
 ---
 
 ## 🎮 How to Play
-
 1. **Setup** — Enter a game name, two player names, and select exactly **6 categories**
 2. **Generate** — The AI generates 36 questions (6 per category) in the selected language
 3. **Take turns** — Players alternate choosing a question from the grid
@@ -106,7 +102,6 @@ npm run preview
 6. **Win** — The player with the most points when all questions are answered wins!
 
 ### Points System
-
 | Points | Difficulty |
 |--------|-----------|
 | 200    | Easy      |
@@ -116,7 +111,6 @@ npm run preview
 ---
 
 ## 🌍 Internationalization
-
 The game supports full Arabic and English localization, toggled via the language switcher in the top corner.
 
 - **Arabic** → RTL layout, Gemini prompt and questions in Arabic
@@ -151,19 +145,12 @@ You can also add **custom categories** of your own, classified as either Footbal
 ---
 
 ## 🛠️ Tech Stack
-
 | Tool | Purpose |
 |------|---------|
-| [React 18](https://react.dev/) | UI framework |
+| [React](https://react.dev/) | UI framework |
 | [TypeScript](https://www.typescriptlang.org/) | Type safety |
 | [Vite](https://vitejs.dev/) | Build tool & dev server |
 | [Tailwind CSS v4](https://tailwindcss.com/) | Utility-first styling |
 | [i18next + react-i18next](https://react.i18next.com/) | Internationalization |
 | [Axios](https://axios-http.com/) | HTTP client |
 | [Google Gemini 2.5 Flash](https://deepmind.google/technologies/gemini/) | AI question generation |
-
----
-
-## 📄 License
-
-MIT — free to use and modify.
